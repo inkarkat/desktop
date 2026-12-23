@@ -13,7 +13,7 @@ printShortUsage()
 {
     # Note: short followed by long option; if the user knows the short one, they can
     # skim the long one.
-    printf 'Usage: %q %s\n' "$(basename "$1")" '[-n|--name NAME] [-i|--icon ICON] [-C|--comment COMMENT] [-e|--favorite ""|FAVORITE-SUBDIR|-d|--destination DESTINATION-DIR] [-f|--force] [-T|--target-name DESKTOP-ENTRY] [--] URL [-?|-h|--help]'
+    printf 'Usage: %q %s\n' "$(basename "$1")" '[-n|--name NAME] [-i|--icon ICON] [-C|--comment COMMENT] [-f|--force] ([-e|--favorite ""|FAVORITE-SUBDIR|-d|--destination DESTINATION-DIR] [-T|--target-name DESKTOP-ENTRY])|[-o|--output FILE] [--] URL [-?|-h|--help]'
     printf 'Usage: %q %s\n' "$(basename "$1")" '--check ...'
 }
 printUsage()
@@ -42,6 +42,7 @@ HELPDESCRIPTION
 			the name.
     --comment|-C COMMENT
 			Use COMMENT.
+    --force|-f		Overwrite an existing desktop entry.
     --destination|-d DESTINATION-DIR
 			Place the desktop entry into DESTINATION-DIR.
 			The default is the current directory.
@@ -50,10 +51,10 @@ HELPDESCRIPTION
     --favorite|-e FAVORITE-SUBDIR
 			Save in FAVORITE-SUBDIR of ${FAVORITES_DIR}
 			as a favorite shortcut.
-    --force|-f		Overwrite an existing desktop entry.
     --target-name|-T DESKTOP-ENTRY
 			The filename of the desktop entry to be created.
 			Defaults to NAME / the title of the web page at URL.
+    --output|-o FILE 	Save to FILE.
 HELPTEXT
 }
 
@@ -77,6 +78,7 @@ desktopComment=
 destinationDirspec=
 isForce=
 desktopEntryName=
+targetFilespec=
 isCheck=
 while [ $# -ne 0 ]
 do
@@ -98,6 +100,8 @@ do
 	--force|-f)	shift; isForce=t;;
 	--target-name|-T)
 			shift; desktopEntryName="${1:?}"; shift;;
+	--output|-o)    shift; targetFilespec="${1?}"; shift;;
+
 	--)		shift; break;;
 	-*)		{ echo "ERROR: Unknown option \"$1\"!"; echo; printUsage "$0"; } >&2; exit 2;;
 	*)		break;;
@@ -121,7 +125,7 @@ if [ -z "$desktopName" ]; then
     fi
 fi
 : ${desktopEntryName:="${desktopName:?}"}
-targetFilespec="${destinationDirspec%/}/${desktopEntryName%.desktop}.desktop"
+: ${targetFilespec:="${destinationDirspec%/}/${desktopEntryName%.desktop}.desktop"}
 
 if [ "$isCheck" ]; then
     [ -e "$targetFilespec" ] || exit 1
